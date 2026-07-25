@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transportador de Acordes</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 560px;
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      color: #1a1a2e;
+      margin-bottom: 0.25rem;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #333;
+      margin-bottom: 0.4rem;
+    }
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      padding: 0.5rem;
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      background: #fafafa;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    input[type="file"]:hover { border-color: #4a6cf7; }
+    .select-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .select-row select {
+      flex: 1;
+      padding: 0.6rem 0.75rem;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: white;
+      appearance: auto;
+    }
+    .arrow { font-size: 1.3rem; color: #4a6cf7; font-weight: bold; }
+    .btn {
+      width: 100%;
+      padding: 0.8rem;
+      background: #4a6cf7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #3b5de7; }
+    .btn:disabled { background: #999; cursor: not-allowed; }
+    .error {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      border: 1px solid #fecaca;
+    }
+    .info {
+      background: #f0f9ff;
+      color: #0369a1;
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      border: 1px solid #bae6fd;
+      line-height: 1.5;
+    }
+    .info strong { color: #075985; }
+    .footer { margin-top: 1.5rem; text-align: center; color: #999; font-size: 0.8rem; }
+    .file-name { font-size: 0.8rem; color: #666; margin-top: 0.25rem; }
+    @media (max-width: 480px) {
+      .container { padding: 1.25rem; }
+      .select-row { flex-direction: column; }
+      .arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Transportador de Acordes</h1>
+    <p class="subtitle">Sube un PDF con acordes y cámbialo de tono</p>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/transpose" method="post" enctype="multipart/form-data" id="form">
+      <div class="form-group">
+        <label for="pdf">Archivo PDF con acordes</label>
+        <input type="file" name="pdf" id="pdf" accept=".pdf" required>
+        <div class="file-name" id="fileName"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Tono original → Tono destino</label>
+        <div class="select-row">
+          <select name="original_key" id="originalKey">
+            <option value="">Detectar automático</option>
+            {% for n in notes %}
+            <option value="{{ n }}">{{ n }}</option>
+            {% endfor %}
+          </select>
+          <span class="arrow">→</span>
+          <select name="target_key" id="targetKey" required>
+            <option value="">Seleccionar...</option>
+            {% for n in notes %}
+            <option value="{{ n }}">{{ n }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">Transponer y Descargar</button>
+    </form>
+
+    <div class="info">
+      <strong>¿Cómo funciona?</strong><br>
+      El PDF se procesa en el servidor: se extrae el texto, se transpone cada acorde al tono que elijas, y se genera un nuevo PDF para descargar.
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('pdf').addEventListener('change', function() {
+      const name = this.files[0]?.name || '';
+      document.getElementById('fileName').textContent = name;
+    });
+    document.getElementById('form').addEventListener('submit', function() {
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').textContent = 'Procesando...';
+    });
+  </script>
+</body>
+</html>
